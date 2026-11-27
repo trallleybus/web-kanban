@@ -56,6 +56,12 @@ header h1 {
   line-height: 1.3;
 }
 
+/* Лічильник виконаних задач у шапці (текст підставляє script.js) */
+header p {
+  margin: 0;
+  font-size: 1rem;
+}
+
 main {
   max-width: 1200px;
   margin: 0 auto;
@@ -130,6 +136,13 @@ article p {
   font-size: 0.875rem;
   line-height: 1.4;
   color: var(--color-text-muted);
+}
+
+/* Виконана задача (клас done додає script.js за умовою isDone):
+   назва закреслена й має приглушений колір (#42526e на білому, 7.88:1) */
+article.done h3 {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
 }
 
 footer {

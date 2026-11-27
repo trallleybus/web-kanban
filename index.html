@@ -10,10 +10,11 @@
 <body>
     <header>
         <h1>Kanban Board</h1>
+        <p id="done-count"></p>
     </header>
 
     <main>
-        <section class="column column--todo">
+        <section class="column column--todo" id="todo-list">
             <h2>To Do</h2>
             <article>
                 <h3>Написати звіт</h3>
@@ -25,7 +26,7 @@
             </article>
         </section>
 
-        <section class="column column--progress">
+        <section class="column column--progress" id="inprogress-list">
             <h2>In Progress</h2>
             <article>
                 <h3>Розмітка сторінки</h3>
@@ -33,7 +34,7 @@
             </article>
         </section>
 
-        <section class="column column--done">
+        <section class="column column--done" id="done-list">
             <h2>Done</h2>
             <article>
                 <h3>Налаштувати репозиторій</h3>
