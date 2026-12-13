@@ -154,6 +154,54 @@ main {
   background-color: var(--color-primary-dark);
 }
 
+/* Панель завантаження даних з API (практична робота №9): кнопка «Оновити» та рядок стану */
+.board-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 16px 0;
+}
+
+.board-toolbar button {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 16px;
+  color: #ffffff;
+  background-color: var(--color-primary);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.board-toolbar button:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.board-toolbar button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Під час запиту кнопка заблокована, щоб не надсилати кілька запитів одночасно */
+.board-toolbar button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#board-status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+#board-status.is-error {
+  font-weight: 600;
+  color: var(--color-error);
+}
+
 /* Нечітка вимога: «дошка має виглядати організованою, а не захаращеною».
    Інтерпретація: порядок створюють однакові й передбачувані проміжки.
    Картки в колонці розташовані у flex-колонці з одним значенням gap
@@ -254,6 +302,10 @@ footer p {
     padding: 20px 20px 0;
   }
 
+  .board-toolbar {
+    padding: 12px 20px 0;
+  }
+
   /* Кнопка вирівнюється по полях: висота підпису label плюс проміжок */
   .add-task button {
     margin-top: 25px;
@@ -270,6 +322,10 @@ footer p {
 @media (min-width: 1024px) {
   .add-task {
     padding: 24px 24px 0;
+  }
+
+  .board-toolbar {
+    padding: 12px 24px 0;
   }
 
   main {
