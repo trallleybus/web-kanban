@@ -19,6 +19,16 @@ const columnLists = {
 };
 const doneCount = document.querySelector('#done-count');
 
+// Форма додавання задачі: сама форма, поле назви, вибір колонки та елемент повідомлення про помилку
+const form = document.querySelector('#task-form');
+const titleInput = document.querySelector('#task-title');
+const columnSelect = document.querySelector('#task-column');
+const titleError = document.querySelector('#title-error');
+
+// Порядок колонок (для переміщення на наступну) і відповідні їм статуси задач
+const columnOrder = ['todo', 'inprogress', 'done'];
+const statusByColumn = { todo: 'To Do', inprogress: 'In Progress', done: 'Done' };
+
 // Стрілкова функція: повертає true, якщо задача має статус 'Done'
 const isDone = task => task.status === 'Done';
 
@@ -67,15 +77,21 @@ function renderTasks(taskList) {
     columnLists[columnName].querySelectorAll('article').forEach(card => card.remove());
   }
 
-  for (const task of taskList) {
+  for (const [index, task] of taskList.entries()) {
     const card = document.createElement('article');
     const title = document.createElement('h3');
-    const description = document.createElement('p');
 
     title.textContent = task.title;
-    description.textContent = task.description;
-    card.append(title, description);
+    card.append(title);
 
+    // Опис є не в усіх задач: задачі з форми його не мають
+    if (task.description) {
+      const description = document.createElement('p');
+      description.textContent = task.description;
+      card.append(description);
+    }
+
+    card.dataset.index = index;
     card.dataset.status = task.status;
     if (isDone(task)) {
       card.classList.add('done');
@@ -101,3 +117,61 @@ function updateDoneCount(taskList) {
 }
 
 updateDoneCount(tasks);
+
+// Власна валідація на подію input: назва без пробілів по краях має містити щонайменше 3 символи.
+// setCustomValidity блокує надсилання форми, а повідомлення дублюється текстом під полем
+titleInput.addEventListener('input', () => {
+  const value = titleInput.value;
+
+  if (value !== '' && value.trim().length < 3) {
+    titleInput.setCustomValidity('Назва має містити щонайменше 3 символи');
+  } else {
+    titleInput.setCustomValidity('');
+  }
+
+  titleError.textContent = titleInput.validity.customError ? titleInput.validationMessage : '';
+});
+
+// Подія submit: скасовує перезавантаження, додає нову задачу в масив і перемальовує дошку.
+// Обробник спрацьовує лише після успішної перевірки required, pattern та setCustomValidity
+form.addEventListener('submit', event => {
+  event.preventDefault();
+
+  const title = titleInput.value.trim();
+  const column = columnSelect.value;
+
+  tasks.push({ title, description: '', status: statusByColumn[column], column });
+
+  renderTasks(tasks);
+  updateDoneCount(tasks);
+
+  form.reset();
+  titleError.textContent = '';
+});
+
+// Подія click з делегуванням: один обробник на кожен із трьох контейнерів, картку визначаємо через e.target.
+// Задача переходить у наступну колонку (To Do -> In Progress -> Done), у Done залишається
+function moveTaskOnClick(event) {
+  const card = event.target.closest('article');
+
+  if (!card) {
+    return;
+  }
+
+  const task = tasks[Number(card.dataset.index)];
+  const position = columnOrder.indexOf(task.column);
+
+  if (position === columnOrder.length - 1) {
+    return;
+  }
+
+  task.column = columnOrder[position + 1];
+  task.status = statusByColumn[task.column];
+
+  renderTasks(tasks);
+  updateDoneCount(tasks);
+}
+
+for (const list of Object.values(columnLists)) {
+  list.addEventListener('click', moveTaskOnClick);
+}

@@ -13,6 +13,26 @@
         <p id="done-count"></p>
     </header>
 
+    <section class="add-task">
+        <form id="task-form">
+            <h2>Нова задача</h2>
+            <div class="field">
+                <label for="task-title">Назва задачі</label>
+                <input type="text" id="task-title" name="title" required pattern=".{3,}" aria-describedby="title-error">
+                <p class="error" id="title-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+                <label for="task-column">Колонка</label>
+                <select id="task-column" name="column">
+                    <option value="todo">To Do</option>
+                    <option value="inprogress">In Progress</option>
+                    <option value="done">Done</option>
+                </select>
+            </div>
+            <button type="submit">Додати задачу</button>
+        </form>
+    </section>
+
     <main>
         <section class="column column--todo" id="todo-list">
             <h2>To Do</h2>
