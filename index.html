@@ -5,68 +5,52 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kanban-дошка справ</title>
     <link rel="stylesheet" href="css/style.css">
+    <!-- Vue 3, глобальна збірка через CDN: без Node.js і збірки -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="script.js" defer></script>
 </head>
 <body>
-    <header>
-        <h1>Kanban Board</h1>
-        <p id="done-count"></p>
-    </header>
+    <!-- Кореневий елемент Vue-застосунку: усе всередині керує Vue, а розмітка слугує його шаблоном -->
+    <div id="app" v-cloak>
+        <header>
+            <h1>Kanban Board</h1>
+            <p id="done-count">Виконано задач: {{ doneCount }}</p>
+        </header>
 
-    <section class="add-task">
-        <form id="task-form">
-            <h2>Нова задача</h2>
-            <div class="field">
-                <label for="task-title">Назва задачі</label>
-                <input type="text" id="task-title" name="title" required pattern=".{3,}" aria-describedby="title-error">
-                <p class="error" id="title-error" aria-live="polite"></p>
-            </div>
-            <div class="field">
-                <label for="task-column">Колонка</label>
-                <select id="task-column" name="column">
-                    <option value="todo">To Do</option>
-                    <option value="inprogress">In Progress</option>
-                    <option value="done">Done</option>
-                </select>
-            </div>
-            <button type="submit">Додати задачу</button>
-        </form>
-    </section>
-
-    <section class="board-toolbar">
-        <button type="button" id="refresh-btn">Оновити</button>
-        <p id="board-status" role="status" aria-live="polite"></p>
-    </section>
-
-    <main>
-        <section class="column column--todo" id="todo-list">
-            <h2>To Do</h2>
-            <article>
-                <h3>Написати звіт</h3>
-                <p>Відправити звіт</p>
-            </article>
-            <article>
-                <h3>Вивчити базові теги HTML</h3>
-                <p>Розібратися з відмінностями між section та article</p>
-            </article>
+        <section class="add-task">
+            <form id="task-form" @submit.prevent="addTask">
+                <h2>Нова задача</h2>
+                <div class="field">
+                    <label for="task-title">Назва задачі</label>
+                    <input type="text" id="task-title" name="title" required pattern=".{3,}" aria-describedby="title-error"
+                           v-model="newTitle" @input="validateTitle">
+                    <p class="error" id="title-error" aria-live="polite">{{ titleError }}</p>
+                </div>
+                <div class="field">
+                    <label for="task-column">Колонка</label>
+                    <select id="task-column" name="column" v-model="newColumn">
+                        <option v-for="column in columns" :key="column.key" :value="column.key">{{ column.title }}</option>
+                    </select>
+                </div>
+                <button type="submit">Додати задачу</button>
+            </form>
         </section>
 
-        <section class="column column--progress" id="inprogress-list">
-            <h2>In Progress</h2>
-            <article>
-                <h3>Розмітка сторінки</h3>
-                <p>Заміна коментарів та div</p>
-            </article>
+        <section class="board-toolbar">
+            <button type="button" id="refresh-btn" :disabled="isLoading" @click="loadData">Оновити</button>
+            <p id="board-status" role="status" aria-live="polite" :class="{ 'is-error': hasError }">{{ statusText }}</p>
         </section>
 
-        <section class="column column--done" id="done-list">
-            <h2>Done</h2>
-            <article>
-                <h3>Налаштувати репозиторій</h3>
-                <p>Ініціалізовано git, створено .gitignore та перший коміт</p>
-            </article>
-        </section>
-    </main>
+        <main>
+            <!-- Три колонки створює v-for, а картки в кожній колонці - компонент task-card (v-for з :key за id) -->
+            <section v-for="column in columns" :key="column.key" class="column" :class="'column--' + column.modifier" :id="column.key + '-list'">
+                <h2>{{ column.title }}</h2>
+                <task-card v-for="task in tasksByColumn[column.key]" :key="task.id"
+                           :id="task.id" :title="task.title" :description="task.description" :column="task.column"
+                           @move-next="moveNext"></task-card>
+            </section>
+        </main>
+    </div>
 
     <footer>
         <p>Розробник: Коваленко Даніїл. «КПІ ім. Ігоря Сікорського», 2026</p>
